@@ -9,6 +9,9 @@ using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Escuta em todas as interfaces de rede para permitir acesso por IP (celular, outros PCs)
+builder.WebHost.UseUrls("http://0.0.0.0:5000");
+
 // ============================ CONFIGURAÇÃO ============================
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

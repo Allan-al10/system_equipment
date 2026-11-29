@@ -1,19 +1,20 @@
+@model TecPrint.Web.Models.OrdemViewModel
 @{
     var os = Model;
     ViewData["Title"] = "Detalhes da OS";
+    Layout = "_Layout";
+    var statusCss = $"bg-{os.Status.ToString().ToLower()}";
 }
 
 @if (os == null)
 {
     <div class="card">
         <h2>Ordem não encontrada</h2>
-        <a href="@Url.Action("Index", "Ordens")" class="btn">Voltar</a>
+        <a href="@Url.Action("Index", "Ordens")" class="btn btn-full">Voltar à lista</a>
     </div>
 }
 else
 {
-    var statusCss = $"bg-{os.Status.ToString().ToLower()}";
-
     <div class="card">
         <h2>OS #@os.NumeroOS</h2>
         <p><strong>Cliente:</strong> @os.ClienteNome</p>
@@ -26,9 +27,6 @@ else
             <p><strong>Concluída em:</strong> @os.DataConclusao.Value.ToString("dd/MM/yyyy HH:mm")</p>
         }
         <p><strong>Status atual:</strong> <span class="badge @statusCss">@os.Status</span></p>
-
-        <h3 style="margin-top:16px;">Descrição do problema</h3>
-        <p>@os.DescricaoProblema</p>
 
         @if (os.ValorOrcamento.HasValue)
         {
@@ -43,67 +41,141 @@ else
             <p><strong>Observações:</strong> @os.Observacoes</p>
         }
 
-        <h3 style="margin-top:16px;">Alterar status</h3>
-        <form method="get" action="@Url.Action("AlterarStatus", new { id = os.Id })" style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input type="hidden" name="id" value="@os.Id" />
-            <button type="submit" name="novoStatus" value="Orcamento" class="btn btn-sm">Orçamento</button>
-            <button type="submit" name="novoStatus" value="AguardandoAprovacao" class="btn btn-sm">Aguardando Aprovação</button>
-            <button type="submit" name="novoStatus" value="Reparo" class="btn btn-sm">Reparo</button>
-            <button type="submit" name="novoStatus" value="Pronto" class="btn btn-sm">Pronto</button>
-            <button type="submit" name="novoStatus" value="Entregue" class="btn btn-sm">Entregue</button>
-            <button type="submit" name="novoStatus" value="Cancelado" class="btn btn-sm btn-danger">Cancelar</button>
-        </form>
+        <h3 style="margin-top:16px;">Descrição do problema</h3>
+        <p style="background:var(--cor-borda-clara); padding:10px; border-radius:8px; margin:8px 0;">@os.DescricaoProblema</p>
+    </div>
+
+    <div class="card">
+        <h2>Alterar status</h2>
+        <div class="btn-group">
+            <form method="get" action="@Url.Action("AlterarStatus", new { id = os.Id })" style="margin:0;">
+                <input type="hidden" name="id" value="@os.Id" />
+                <button type="submit" name="novoStatus" value="Orcamento" class="btn btn-sm btn-info">Orçamento</button>
+            </form>
+            <form method="get" action="@Url.Action("AlterarStatus", new { id = os.Id })" style="margin:0;">
+                <input type="hidden" name="id" value="@os.Id" />
+                <button type="submit" name="novoStatus" value="AguardandoAprovacao" class="btn btn-sm">Aguardando Aprovação</button>
+            </form>
+            <form method="get" action="@Url.Action("AlterarStatus", new { id = os.Id })" style="margin:0;">
+                <input type="hidden" name="id" value="@os.Id" />
+                <button type="submit" name="novoStatus" value="Reparo" class="btn btn-sm">Reparo</button>
+            </form>
+            <form method="get" action="@Url.Action("AlterarStatus", new { id = os.Id })" style="margin:0;">
+                <input type="hidden" name="id" value="@os.Id" />
+                <button type="submit" name="novoStatus" value="Pronto" class="btn btn-sm btn-sucesso">Pronto</button>
+            </form>
+            <form method="get" action="@Url.Action("AlterarStatus", new { id = os.Id })" style="margin:0;">
+                <input type="hidden" name="id" value="@os.Id" />
+                <button type="submit" name="novoStatus" value="Entregue" class="btn btn-sm btn-sucesso">Entregue</button>
+            </form>
+            <form method="get" action="@Url.Action("AlterarStatus", new { id = os.Id })" style="margin:0;">
+                <input type="hidden" name="id" value="@os.Id" />
+                <button type="submit" name="novoStatus" value="Cancelado" class="btn btn-sm btn-danger">Cancelar</button>
+            </form>
+        </div>
     </div>
 
     <div class="card">
         <h2>Defeitos</h2>
-        <form method="post" action="@Url.Action("AdicionarDefeito", new { ordemServicoId = os.Id })">
-            <label>Descrição do defeito</label>
-            <input type="text" name="descricao" required />
-            <button type="submit" class="btn btn-sm">Adicionar defeito</button>
+        <form method="post" action="@Url.Action("AdicionarDefeito", new { ordemServicoId = os.Id })" style="display:flex; flex-direction:column; gap:8px;">
+            <label for="descricao">Descrição do defeito</label>
+            <input type="text" id="descricao" name="descricao" required placeholder="Descreva o defeito encontrado" />
+            <button type="submit" class="btn btn-sm btn-info">Adicionar defeito</button>
         </form>
 
-        <table>
-            <thead>
-                <tr><th>Descrição</th><th>Data</th></tr>
-            </thead>
-            <tbody>
-            @foreach (var defeito in ViewBag.Defeitos)
-            {
-                <tr>
-                    <td>@defeito.Descricao</td>
-                    <td>@defeito.Data.ToString("dd/MM/yyyy HH:mm")</td>
-                </tr>
-            }
-            </tbody>
-        </table>
+        @{ var defeitos = ViewBag.Defeitos as IEnumerable<dynamic> ?? new List<dynamic>(); }
+        @if (defeitos.Any())
+        {
+            <table>
+                <thead>
+                    <tr><th>Descrição</th><th>Data</th></tr>
+                </thead>
+                <tbody>
+                @foreach (var defeito in defeitos)
+                {
+                    <tr>
+                        <td>@defeito.Descricao</td>
+                        <td>@defeito.Data.ToString("dd/MM/yyyy HH:mm")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p style="color:var(--cor-texto-suave); font-size:13px; text-align:center;">Nenhum defeito registrado.</p>
+        }
     </div>
 
     <div class="card">
         <h2>Registros / Anotações</h2>
-        <form method="post" action="@Url.Action("AdicionarRegistro", new { ordemServicoId = os.Id })">
-            <label>Anotação</label>
-            <textarea name="texto" rows="3" required></textarea>
-            <button type="submit" class="btn btn-sm">Adicionar registro</button>
+        <form method="post" action="@Url.Action("AdicionarRegistro", new { ordemServicoId = os.Id })" style="display:flex; flex-direction:column; gap:8px;">
+            <label for="texto">Anotação</label>
+            <textarea id="texto" name="texto" rows="3" required placeholder="Digite sua anotação..."></textarea>
+            <button type="submit" class="btn btn-sm btn-info">Adicionar registro</button>
         </form>
 
-        <table>
-            <thead>
-                <tr><th>Usuário</th><th>Texto</th><th>Data</th></tr>
-            </thead>
-            <tbody>
-            @foreach (var registro in ViewBag.Registros)
-            {
-                <tr>
-                    <td>@registro.UsuarioNome</td>
-                    <td>@registro.Texto</td>
-                    <td>@registro.Data.ToString("dd/MM/yyyy HH:mm")</td>
-                </tr>
-            }
-            </tbody>
-        </table>
+        @{ var registros = ViewBag.Registros as IEnumerable<dynamic> ?? new List<dynamic>(); }
+        @if (registros.Any())
+        {
+            <table>
+                <thead>
+                    <tr><th>Usuário</th><th>Texto</th><th>Data</th></tr>
+                </thead>
+                <tbody>
+                @foreach (var registro in registros)
+                {
+                    <tr>
+                        <td>@registro.UsuarioNome</td>
+                        <td>@registro.Texto</td>
+                        <td>@registro.Data.ToString("dd/MM/yyyy HH:mm")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p style="color:var(--cor-texto-suave); font-size:13px; text-align:center;">Nenhuma anotação registrada.</p>
+        }
     </div>
 
-    <a href="@Url.Action("Editar", new { id = os.Id })" class="btn btn-sm">Editar ordem</a>
-    <a href="@Url.Action("Index", "Ordens")" class="btn">Voltar à lista</a>
+    <div class="btn-group" style="margin-top:16px;">
+        <a href="@Url.Action("Editar", new { id = os.Id })" class="btn btn-sm btn-info">Editar ordem</a>
+        <a href="@Url.Action("Index", "Ordens")" class="btn btn-sm">Voltar à lista</a>
+    </div>
 }
+
+<style>
+    .btn-full {
+        width: 100%;
+    }
+
+    .btn-sucesso {
+        background: var(--cor-sucesso);
+    }
+
+    .btn-sucesso:hover {
+        background: var(--cor-sucesso-escura);
+    }
+
+    /* Mobile-first: ajustes para celular */
+    @@media (max-width: 599px) {
+        .btn-group {
+            flex-direction: column;
+        }
+
+        .btn-group .btn {
+            width: 100%;
+        }
+
+        input, textarea, select {
+            font-size: 16px;
+        }
+
+        .btn-sm {
+            min-height: 38px;
+            font-size: 13px;
+        }
+    }
+</style>

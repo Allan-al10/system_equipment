@@ -1,8 +1,9 @@
 @{
     ViewData["Title"] = "Cadastrar Cliente";
+    Layout = "_Layout";
 }
 
-<div class="card" style="max-width: 500px;">
+<div class="card">
     <h2>Cadastrar Cliente</h2>
 
     @if (!string.IsNullOrEmpty(ViewData["Erro"] as string))
@@ -11,19 +12,37 @@
     }
 
     <form method="post">
-        <label>Nome completo</label>
-        <input type="text" name="nome" required />
+        <label for="nome">Nome completo</label>
+        <input type="text" id="nome" name="nome" required placeholder="Nome do cliente" autocapitalize="words" />
 
-        <label>Telefone</label>
-        <input type="text" name="telefone" required />
+        <label for="telefone">Telefone</label>
+        <input type="tel" id="telefone" name="telefone" required placeholder="(11) 99999-9999" inputmode="tel" />
 
-        <label>Endereço</label>
-        <input type="text" name="endereco" required />
+        <label for="endereco">Endereço</label>
+        <input type="text" id="endereco" name="endereco" required placeholder="Rua, número, bairro, cidade" />
 
-        <label>Documento (CPF/CNPJ)</label>
-        <input type="text" name="documento" />
+        <label for="documento">Documento (CPF/CNPJ)</label>
+        <input type="text" id="documento" name="documento" placeholder="000.000.000-00" />
 
-        <button type="submit" class="btn btn-success">Cadastrar Cliente</button>
-        <a href="@Url.Action("Novo", "Ordens")" class="btn" style="margin-left:8px;">Voltar</a>
+        <button type="submit" class="btn btn-success btn-full">Cadastrar Cliente</button>
+        <a href="@Url.Action("Novo", "Ordens")" class="btn btn-full">Voltar</a>
     </form>
 </div>
+
+<style>
+    .btn-full {
+        width: 100%;
+    }
+
+    /* Mobile-first: ajustes para celular */
+    @@media (max-width: 599px) {
+        input, select {
+            font-size: 16px;
+        }
+
+        .btn-full {
+            min-height: 48px;
+            font-size: 16px;
+        }
+    }
+</style>

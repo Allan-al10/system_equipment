@@ -1,28 +1,154 @@
 @{
     ViewData["Title"] = "Entrar";
+    Layout = "_Layout";
 }
 
-<div class="card" style="max-width: 400px;">
-    <h2>Entrar no TecPrint</h2>
+<div class="login-card">
+    <div class="login-header">
+        <h2>🖨️ TecPrint</h2>
+        <p>Entrar no sistema</p>
+    </div>
 
     @if (!string.IsNullOrEmpty(ViewData["Erro"] as string))
     {
         <div class="msg-erro">@ViewData["Erro"]</div>
     }
 
-    <form method="post">
+    <form method="post" autocomplete="on">
         <div class="msg-erro" asp-validation-summary="All"></div>
 
-        <label>E-mail</label>
-        <input type="email" name="email" required />
+        <label for="email">E-mail</label>
+        <input type="email" id="email" name="email" placeholder="seu@email.com" required
+               inputmode="email" autocapitalize="none" autocomplete="email" />
 
-        <label>Senha</label>
-        <input type="password" name="senha" required />
+        <div class="senha-wrapper">
+            <label for="senha">Senha</label>
+            <input type="password" id="senha" name="senha" placeholder="••••••••" required
+                   autocapitalize="none" autocomplete="current-password" />
+            <button type="button" class="btn-toggle-senha" id="btnToggleSenha" aria-label="Mostrar senha">👁️</button>
+        </div>
 
-        <button type="submit" class="btn">Entrar</button>
+        <button type="submit" class="btn btn-login btn-full">Entrar</button>
     </form>
 
-    <p style="font-size:13px; color:#666; margin-top:12px;">
+    <p class="cadastro-link">
         Primeira vez? <a href="@Url.Action("Cadastro", "Account")">Cadastre-se</a>.
     </p>
 </div>
+
+@section Scripts {
+    <script>
+        document.getElementById('btnToggleSenha').addEventListener('click', function () {
+            const senhaInput = document.getElementById('senha');
+            const btn = document.getElementById('btnToggleSenha');
+            if (senhaInput.type === 'password') {
+                senhaInput.type = 'text';
+                btn.textContent = '🙈';
+                btn.setAttribute('aria-label', 'Ocultar senha');
+            } else {
+                senhaInput.type = 'password';
+                btn.textContent = '👁️';
+                btn.setAttribute('aria-label', 'Mostrar senha');
+            }
+        });
+    </script>
+}
+
+<style>
+    .login-card {
+        background: var(--cor-card);
+        border-radius: var(--raio);
+        padding: 24px 20px;
+        max-width: 400px;
+        margin: 0 auto 24px auto;
+        box-shadow: var(--sombra-card);
+        border: 1px solid rgba(0, 0, 0, 0.04);
+    }
+
+    .login-header {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .login-header h2 {
+        color: var(--cor-primaria);
+        font-size: 22px;
+        margin: 0 0 6px 0;
+    }
+
+    .login-header p {
+        color: var(--cor-texto-suave);
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .senha-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .senha-wrapper input {
+        flex: 1;
+        padding-right: 44px;
+    }
+
+    .btn-toggle-senha {
+        position: absolute;
+        right: 10px;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        font-size: 18px;
+        padding: 6px;
+        line-height: 1;
+        border-radius: 6px;
+    }
+
+    .btn-toggle-senha:hover {
+        background: rgba(0, 0, 0, 0.06);
+    }
+
+    .btn-login {
+        width: 100%;
+        margin-top: 6px;
+    }
+
+    .cadastro-link {
+        text-align: center;
+        font-size: 13px;
+        color: var(--cor-texto-suave);
+        margin-top: 16px;
+    }
+
+    .cadastro-link a {
+        color: var(--cor-primaria);
+        font-weight: 600;
+    }
+
+    /* Mobile-first: ajustes para celular */
+    @@media (max-width: 599px) {
+        .login-card {
+            padding: 20px 16px;
+            border-radius: 14px;
+        }
+
+        .login-header h2 {
+            font-size: 20px;
+        }
+
+        input {
+            font-size: 16px; /* impede zoom automático no iOS ao focar */
+        }
+
+        .btn-login {
+            min-height: 48px;
+            font-size: 16px;
+        }
+
+        .btn-toggle-senha {
+            font-size: 20px;
+            padding: 8px;
+        }
+    }
+</style>

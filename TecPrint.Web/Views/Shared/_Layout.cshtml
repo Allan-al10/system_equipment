@@ -3,27 +3,42 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TecPrint - Sistema de OS</title>
+    <title>@ViewData["Title"] - TecPrint</title>
     <link rel="stylesheet" href="@Url.Content("~/css/site.css")" />
 </head>
 <body>
     <header>
-        <h1>🖨️ TecPrint</h1>
-        <a href="@Url.Action("Index", "Ordens")">Ordens de Serviço</a>
-        @if (User.Identity!.IsAuthenticated)
-        {
-            <span style="color:#ffeaa7;font-size:13px;">@User.Identity.Name (@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</span>
-            <a href="@Url.Action("Logout", "Account")" style="color:#ffeaa7;">Sair</a>
-        }
-        else
-        {
-            <a href="@Url.Action("Login", "Account")" style="color:#ffeaa7;">Entrar</a>
-        }
+        <div class="header-inner">
+            <h1>🖨️ TecPrint</h1>
+            @if (User.Identity!.IsAuthenticated)
+            {
+                <nav style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <a href="@Url.Action("Index", "Ordens")" style="color:#ffeaa7;">Ordens</a>
+                    <span style="color:#ffeaa7;font-size:13px;">@User.Identity.Name (@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</span>
+                    <a href="@Url.Action("Logout", "Account")" style="color:#ffeaa7;">Sair</a>
+                </nav>
+            }
+            else
+            {
+                <a href="@Url.Action("Login", "Account")" style="color:#ffeaa7;">Entrar</a>
+            }
+        </div>
     </header>
 
     <main>
+        @if (!string.IsNullOrEmpty(TempData["Sucesso"] as string))
+        {
+            <div class="msg-sucesso">@TempData["Sucesso"]</div>
+        }
+        @if (!string.IsNullOrEmpty(TempData["Erro"] as string))
+        {
+            <div class="msg-erro">@TempData["Erro"]</div>
+        }
+
         @RenderBody()
     </main>
+
+    @RenderSection("Scripts", required: false)
 
     <footer>
         TecPrint &copy; 2026 - Sistema local de ordens de serviço

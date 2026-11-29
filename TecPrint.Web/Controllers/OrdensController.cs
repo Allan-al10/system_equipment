@@ -1,5 +1,7 @@
 using TecPrint.Web.Services;
+using TecPrint.Web.Models;
 using Microsoft.AspNetCore.Mvc;
+using System.Text.Json;
 
 namespace TecPrint.Web.Controllers;
 
@@ -23,7 +25,12 @@ public class OrdensController : Controller
     {
         if (!User.Identity!.IsAuthenticated) return RedirectToAction("Login", "Account");
 
-        var ordem = await _api.ObterOrdemAsync(id);
+        var ordemElement = await _api.ObterOrdemAsync(id);
+        if (ordemElement == null) return NotFound();
+
+        // Extrair o campo "Ordem" do JsonElement retornado pela API
+        var ordemJson = ordemElement.Value.GetProperty("Ordem").GetRawText();
+        var ordem = JsonSerializer.Deserialize<OrdemViewModel>(ordemJson, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
         if (ordem == null) return NotFound();
 
         var defeitos = await _api.ListarDefeitosAsync(id);

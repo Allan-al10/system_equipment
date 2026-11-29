@@ -1,6 +1,6 @@
 /* ============================================================
-   TecPrint — Design simples, mobile-first
-   Sistema local de ordens de serviço (web para celular)
+   TecPrint — Design mobile-first para web (celular/tablet)
+   Sistema local de ordens de serviço
    ============================================================ */
 
 /* ---------- Variáveis / tokens ---------- */
@@ -11,16 +11,21 @@
   --cor-sucesso-escura: #166a37;
   --cor-perigo: #c0392b;
   --cor-perigo-escura: #962d22;
+  --cor-aviso: #e67e22;
+  --cor-info: #3498db;
   --cor-texto: #2c3e50;
   --cor-texto-suave: #666;
+  --cor-texto-claro: #888;
   --cor-fundo: #f5f5f5;
   --cor-card: #ffffff;
   --cor-borda: #ddd;
   --cor-borda-clara: #eef2f7;
   --cor-destaque: #ffeaa7;
   --sombra: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --sombra-card: 0 4px 12px rgba(0, 0, 0, 0.06);
   --raio: 10px;
   --fonte-tamanho-base: 16px;
+  --altura-toque: 48px; /* alvo de toque confortável em celular */
 }
 
 /* ---------- Reset base ---------- */
@@ -41,6 +46,7 @@ body {
   font-size: var(--fonte-tamanho-base);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
 }
 
 a {
@@ -52,7 +58,7 @@ a:hover {
   text-decoration: underline;
 }
 
-/* ---------- Cabeçalho fixo ---------- */
+/* ---------- Cabeçalho / Navbar ---------- */
 header {
   background: var(--cor-primaria);
   color: #fff;
@@ -108,7 +114,7 @@ main {
   border-radius: var(--raio);
   padding: 16px;
   margin-bottom: 16px;
-  box-shadow: var(--sombra);
+  box-shadow: var(--sombra-card);
   border: 1px solid rgba(0, 0, 0, 0.04);
 }
 
@@ -144,7 +150,7 @@ textarea {
   padding: 10px 12px;
   border: 1px solid #ccc;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: 16px; /* impede zoom automático no iOS ao focar */
   margin-bottom: 12px;
   background: #fff;
 }
@@ -182,7 +188,7 @@ textarea {
   font-size: 14.5px;
   font-weight: 600;
   text-decoration: none;
-  min-height: 44px; /* alvo de toque confortável em celular */
+  min-height: var(--altura-toque);
   margin: 6px 6px 0 0;
 }
 
@@ -210,9 +216,18 @@ textarea {
   background: var(--cor-perigo-escura);
 }
 
+.btn-info {
+  background: var(--cor-info);
+}
+
+.btn-info:hover {
+  background: #2980b9;
+}
+
 .btn-sm {
   padding: 7px 12px;
   font-size: 13px;
+  min-height: 38px;
 }
 
 .btn-group {
@@ -220,6 +235,38 @@ textarea {
   gap: 7px;
   flex-wrap: wrap;
   margin: 10px 0 0 0;
+}
+
+.btn-full {
+  width: 100%;
+}
+
+/* ---------- Toggle mostrar/ocultar senha ---------- */
+.senha-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.senha-wrapper input {
+  flex: 1;
+  padding-right: 44px;
+}
+
+.btn-toggle-senha {
+  position: absolute;
+  right: 10px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  padding: 6px;
+  line-height: 1;
+  border-radius: 6px;
+}
+
+.btn-toggle-senha:hover {
+  background: rgba(0, 0, 0, 0.06);
 }
 
 /* ---------- Tabelas ---------- */
@@ -256,6 +303,7 @@ td strong {
 .tabela-responsiva {
   overflow-x: auto;
   margin-bottom: 12px;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* ---------- Badges de status ---------- */
@@ -270,39 +318,46 @@ td strong {
   text-align: center;
 }
 
-.bg-recebido {
-  background: #3498db;
-}
-.bg-orcamento {
-  background: #f39c12;
-}
-.bg-aguardandoaprovacao {
-  background: #e67e22;
-}
-.bg-reparo {
-  background: #9b59b6;
-}
-.bg-pronto {
-  background: #27ae60;
-}
-.bg-entregue {
-  background: #1e8449;
-}
-.bg-cancelado {
-  background: #7f8c8d;
-}
+.bg-recebido { background: #3498db; }
+.bg-orcamento { background: #f39c12; }
+.bg-aguardandoaprovacao { background: #e67e22; }
+.bg-reparo { background: #9b59b6; }
+.bg-pronto { background: #27ae60; }
+.bg-entregue { background: #1e8449; }
+.bg-cancelado { background: #7f8c8d; }
 
 /* ---------- Mensagens ---------- */
 .msg-erro {
   color: var(--cor-perigo);
   font-size: 13px;
   margin: 0 0 10px 0;
+  background: #fdecea;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border-left: 4px solid var(--cor-perigo);
 }
 
 .msg-sucesso {
   color: var(--cor-sucesso);
   font-size: 13px;
   margin: 0 0 10px 0;
+  background: #e9f7ef;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border-left: 4px solid var(--cor-sucesso);
+}
+
+/* ---------- Link cadastro ---------- */
+.cadastro-link {
+  text-align: center;
+  font-size: 13px;
+  color: var(--cor-texto-suave);
+  margin-top: 16px;
+}
+
+.cadastro-link a {
+  color: var(--cor-primaria);
+  font-weight: 600;
 }
 
 /* ---------- Rodapé ---------- */
@@ -377,6 +432,15 @@ footer {
   .tabela-responsiva table {
     min-width: 560px;
   }
+
+  .senha-wrapper input {
+    font-size: 16px;
+  }
+
+  .btn-toggle-senha {
+    font-size: 20px;
+    padding: 8px;
+  }
 }
 
 /* ============================================================
@@ -392,6 +456,14 @@ footer {
   }
 
   .btn {
+    width: auto;
+  }
+
+  .btn-group {
+    flex-direction: row;
+  }
+
+  .btn-group .btn {
     width: auto;
   }
 }

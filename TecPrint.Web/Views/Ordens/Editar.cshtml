@@ -1,25 +1,26 @@
 @{
     var os = Model;
     ViewData["Title"] = "Editar OS #" + os?.NumeroOS;
+    Layout = "_Layout";
 }
 
 @if (os == null)
 {
     <div class="card">
         <h2>Ordem não encontrada</h2>
-        <a href="@Url.Action("Index", "Ordens")" class="btn">Voltar</a>
+        <a href="@Url.Action("Index", "Ordens")" class="btn btn-full">Voltar à lista</a>
     </div>
 }
 else
 {
-    <div class="card" style="max-width: 600px;">
+    <div class="card">
         <h2>Editar Ordem de Serviço</h2>
         <p><strong>Nº OS:</strong> @os.NumeroOS</p>
         <p><strong>Status atual:</strong> <span class="badge @("bg-" + os.Status.ToString().ToLower())">@os.Status</span></p>
 
         <form method="post">
-            <label>Cliente</label>
-            <select name="clienteId" required>
+            <label for="clienteId">Cliente</label>
+            <select id="clienteId" name="clienteId" required>
                 <option value="">Selecione um cliente</option>
                 @foreach (var cliente in ViewBag.Clientes)
                 {
@@ -27,26 +28,44 @@ else
                 }
             </select>
 
-            <label>Equipamento (ID)</label>
-            <input type="number" name="equipamentoId" value="@os.EquipamentoId" />
+            <label for="equipamentoId">Equipamento (ID)</label>
+            <input type="number" id="equipamentoId" name="equipamentoId" value="@os.EquipamentoId" />
 
-            <label>Descrição do problema</label>
-            <textarea name="descricaoProblema" rows="4" required>@os.DescricaoProblema</textarea>
+            <label for="descricaoProblema">Descrição do problema</label>
+            <textarea id="descricaoProblema" name="descricaoProblema" rows="4" required>@os.DescricaoProblema</textarea>
 
-            <label>Valor orçamento</label>
-            <input type="text" name="valorOrcamento" value="@(os.ValorOrcamento.HasValue ? os.ValorOrcamento.Value.ToString("F2") : "")" placeholder="0,00" />
+            <label for="valorOrcamento">Valor orçamento (R$)</label>
+            <input type="text" id="valorOrcamento" name="valorOrcamento" value="@(os.ValorOrcamento.HasValue ? os.ValorOrcamento.Value.ToString("F2") : "")" placeholder="0,00" />
 
-            <label>Valor final</label>
-            <input type="text" name="valorFinal" value="@(os.ValorFinal.HasValue ? os.ValorFinal.Value.ToString("F2") : "")" placeholder="0,00" />
+            <label for="valorFinal">Valor final (R$)</label>
+            <input type="text" id="valorFinal" name="valorFinal" value="@(os.ValorFinal.HasValue ? os.ValorFinal.Value.ToString("F2") : "")" placeholder="0,00" />
 
-            <label>Data previsão</label>
-            <input type="text" name="dataPrevisao" value="@(os.DataPrevisao.HasValue ? os.DataPrevisao.Value.ToString("yyyy-MM-dd") : "")" placeholder="YYYY-MM-DD" />
+            <label for="dataPrevisao">Data previsão</label>
+            <input type="date" id="dataPrevisao" name="dataPrevisao" value="@(os.DataPrevisao.HasValue ? os.DataPrevisao.Value.ToString("yyyy-MM-dd") : "")" />
 
-            <label>Observações</label>
-            <textarea name="observacoes" rows="3">@os.Observacoes</textarea>
+            <label for="observacoes">Observações</label>
+            <textarea id="observacoes" name="observacoes" rows="3">@os.Observacoes</textarea>
 
-            <button type="submit" class="btn btn-success">Salvar alterações</button>
-            <a href="@Url.Action("Detalhes", new { id = os.Id })" class="btn" style="margin-left:8px;">Cancelar</a>
+            <button type="submit" class="btn btn-success btn-full">Salvar alterações</button>
+            <a href="@Url.Action("Detalhes", new { id = os.Id })" class="btn btn-full">Cancelar</a>
         </form>
     </div>
 }
+
+<style>
+    .btn-full {
+        width: 100%;
+    }
+
+    /* Mobile-first: ajustes para celular */
+    @@media (max-width: 599px) {
+        input, textarea, select {
+            font-size: 16px;
+        }
+
+        .btn-full {
+            min-height: 48px;
+            font-size: 16px;
+        }
+    }
+</style>

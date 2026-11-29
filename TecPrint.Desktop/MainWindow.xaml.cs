@@ -10,7 +10,7 @@ namespace TecPrint.Desktop;
 
 public partial class MainWindow : Window
 {
-    private readonly HttpClient _http = new() { BaseAddress = new Uri("http://localhost:5000") };
+    private readonly HttpClient _http = new() { BaseAddress = new Uri("http://192.168.1.8:5000") };
     private string? _token;
     private int _ordemSelecionadaId;
 

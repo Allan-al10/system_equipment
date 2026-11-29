@@ -148,8 +148,8 @@ public class OrdensController : ControllerBase
     public IActionResult ListarClientes()
     {
         var clientes = _db.Clientes
-            .Select(c => new ClienteDto(c.Id, c.Nome, c.Telefone, c.Endereco, c.Documento))
             .OrderBy(c => c.Nome)
+            .Select(c => new ClienteDto(c.Id, c.Nome, c.Telefone, c.Endereco, c.Documento))
             .ToList();
         return Ok(clientes);
     }

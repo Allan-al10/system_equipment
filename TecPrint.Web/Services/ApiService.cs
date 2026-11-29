@@ -65,10 +65,10 @@ public class ApiService
         if (!response.IsSuccessStatusCode)
             return (false, null, null, null, "E-mail ou senha inválidos.");
 
-        var resultado = await LerJson<dynamic>(response);
-        var token = resultado?.Token?.ToString();
-        var nome = resultado?.Nome?.ToString();
-        var perfil = resultado?.Perfil?.ToString();
+        var resultado = await LerJson<JsonElement>(response);
+        var token = resultado.TryGetProperty("token", out var t) ? t.GetString() : null;
+        var nome = resultado.TryGetProperty("nome", out var n) ? n.GetString() : null;
+        var perfil = resultado.TryGetProperty("perfil", out var p) ? p.GetString() : null;
         return (true, token, nome, perfil, null);
     }
 
@@ -87,12 +87,12 @@ public class ApiService
         return await LerJson<List<dynamic>>(response);
     }
 
-    public async Task<dynamic?> ObterOrdemAsync(int id)
+    public async Task<JsonElement?> ObterOrdemAsync(int id)
     {
         var client = CriarCliente();
         var response = await client.GetAsync($"api/ordens/{id}");
         if (!response.IsSuccessStatusCode) return null;
-        return await LerJson<dynamic>(response);
+        return await LerJson<JsonElement>(response);
     }
 
     public async Task<bool?> CriarOrdemAsync(int clienteId, int? equipamentoId, string descricaoProblema)

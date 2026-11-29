@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Escuta em todas as interfaces de rede para permitir acesso por IP (celular, outros PCs)
+builder.WebHost.UseUrls("http://0.0.0.0:5001");
+
 // ============================ SERVIÇOS ============================
 builder.Services.AddControllersWithViews();
 builder.Services.AddHttpContextAccessor();
@@ -48,6 +51,6 @@ app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Account}/{action=Login}/{id?}");
+    pattern: "{controller=Ordens}/{action=Index}/{id?}");
 
 app.Run();
