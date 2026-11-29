@@ -43,6 +43,13 @@ yarn-error.*
 # .NET / C#
 bin/
 obj/
+
+# Banco de dados legada do Access (mantido localmente, nunca no GitHub)
+*.mdb
+*.accdb
+*.ldb
+*.accde
+*.mdb.*
 *.user
 *.suo
 [Tt]est[Rr]esult*/
