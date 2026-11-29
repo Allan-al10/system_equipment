@@ -1,0 +1,163 @@
+@{
+    ViewData["Title"] = "Cadastrar Funcionário";
+    Layout = "_Layout";
+}
+
+<div class="cadastro-card">
+    <div class="login-header">
+        <h2>🖨️ TecPrint</h2>
+        <p>Novo funcionário</p>
+    </div>
+
+    @if (!string.IsNullOrEmpty(ViewData["Erro"] as string))
+    {
+        <div class="msg-erro">@ViewData["Erro"]</div>
+    }
+
+    <form method="post" autocomplete="on">
+        <div class="msg-erro" asp-validation-summary="All"></div>
+
+        <label for="Nome">Nome completo</label>
+        <input type="text" id="Nome" name="Nome" required
+               placeholder="Nome do funcionário" autocapitalize="words" />
+
+        <label for="Email">E-mail</label>
+        <input type="email" id="Email" name="Email" required
+               placeholder="funcionario@email.com" inputmode="email" autocapitalize="none" autocomplete="email" />
+
+        <label for="Senha">Senha</label>
+        <div class="senha-wrapper">
+            <input type="password" id="Senha" name="Senha" required
+                   placeholder="••••••••" autocapitalize="none" autocomplete="new-password" />
+            <button type="button" class="btn-toggle-senha" id="btnToggleSenha" aria-label="Mostrar senha">👁️</button>
+        </div>
+
+        <label for="Perfil">Perfil de acesso</label>
+        <select id="Perfil" name="Perfil" required>
+            <option value="Funcionario">Funcionário</option>
+            <option value="Admin">Administrador</option>
+        </select>
+
+        <button type="submit" class="btn btn-success btn-full">Cadastrar funcionário</button>
+    </form>
+
+    <p class="cadastro-link">
+        Voltar para <a href="@Url.Action("Usuarios", "Account")">lista de usuários</a>.
+    </p>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('btnToggleSenha').addEventListener('click', function () {
+            const senhaInput = document.getElementById('Senha');
+            const btn = document.getElementById('btnToggleSenha');
+            if (senhaInput.type === 'password') {
+                senhaInput.type = 'text';
+                btn.textContent = '🙈';
+                btn.setAttribute('aria-label', 'Ocultar senha');
+            } else {
+                senhaInput.type = 'password';
+                btn.textContent = '👁️';
+                btn.setAttribute('aria-label', 'Mostrar senha');
+            }
+        });
+    </script>
+}
+
+<style>
+    .cadastro-card {
+        background: var(--cor-card);
+        border-radius: var(--raio);
+        padding: 24px 20px;
+        max-width: 450px;
+        margin: 0 auto 24px auto;
+        box-shadow: var(--sombra-card);
+        border: 1px solid rgba(0, 0, 0, 0.04);
+    }
+
+    .login-header {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .login-header h2 {
+        color: var(--cor-primaria);
+        font-size: 22px;
+        margin: 0 0 6px 0;
+    }
+
+    .login-header p {
+        color: var(--cor-texto-suave);
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .senha-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .senha-wrapper input {
+        flex: 1;
+        padding-right: 44px;
+    }
+
+    .btn-toggle-senha {
+        position: absolute;
+        right: 10px;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        font-size: 18px;
+        padding: 6px;
+        line-height: 1;
+        border-radius: 6px;
+    }
+
+    .btn-toggle-senha:hover {
+        background: rgba(0, 0, 0, 0.06);
+    }
+
+    .btn-full {
+        width: 100%;
+    }
+
+    .cadastro-link {
+        text-align: center;
+        font-size: 13px;
+        color: var(--cor-texto-suave);
+        margin-top: 16px;
+    }
+
+    .cadastro-link a {
+        color: var(--cor-primaria);
+        font-weight: 600;
+    }
+
+    /* Mobile-first: ajustes para celular */
+    @@media (max-width: 599px) {
+        .cadastro-card {
+            padding: 20px 16px;
+            border-radius: 14px;
+        }
+
+        .login-header h2 {
+            font-size: 20px;
+        }
+
+        input, select {
+            font-size: 16px;
+        }
+
+        .btn-full {
+            min-height: 48px;
+            font-size: 16px;
+        }
+
+        .btn-toggle-senha {
+            font-size: 20px;
+            padding: 8px;
+        }
+    }
+</style>

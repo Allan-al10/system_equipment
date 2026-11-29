@@ -143,6 +143,54 @@ else
     <div class="btn-group" style="margin-top:16px;">
         <a href="@Url.Action("Editar", new { id = os.Id })" class="btn btn-sm btn-info">Editar ordem</a>
         <a href="@Url.Action("Index", "Ordens")" class="btn btn-sm">Voltar à lista</a>
+        <button type="button" id="btn-copiar-wpp" class="btn btn-sm" onclick="copiarParaWhatsApp()" style="background:var(--cor-borda-clara); color:var(--cor-texto); border:1px solid var(--cor-borda);">
+            📋 Copiar OS para WhatsApp
+        </button>
+    </div>
+
+    <!-- Texto oculto formatado para copiar (número OS, cliente, equipamento, defeitos, anotações, valores) -->
+    <div id="texto-os-wpp" style="display:none;">
+🖨️ *TecPrint - OS #@os.NumeroOS*
+
+*Cliente:* @os.ClienteNome
+*Equipamento:* @(os.EquipamentoDescricao ?? "Não informado")
+*Status:* @os.Status
+*Aberto em:* @os.DataAbertura.ToString("dd/MM/yyyy HH:mm")
+@if (os.DataConclusao.HasValue)
+{
+    <text>*Concluída em:* @os.DataConclusao.Value.ToString("dd/MM/yyyy HH:mm")</text>
+}
+@if (os.ValorFinal.HasValue)
+{
+    <text>*Valor final:* R$ @os.ValorFinal.Value.ToString("F2")</text>
+}
+else if (os.ValorOrcamento.HasValue)
+{
+    <text>*Orçamento:* R$ @os.ValorOrcamento.Value.ToString("F2")</text>
+}
+
+*Descrição do problema:*
+@os.DescricaoProblema
+
+@if (defeitos.Any())
+{
+    <text>*Defeitos registrados:*</text>
+    @foreach (var defeito in defeitos)
+    {
+        <text>• @defeito.Descricao - @defeito.Data.ToString("dd/MM/yyyy HH:mm")</text>
+    }
+}
+
+@if (registros.Any())
+{
+    <text>*Anotações:*</text>
+    @foreach (var registro in registros)
+    {
+        <text>• @registro.UsuarioNome (@registro.Data.ToString("dd/MM/yyyy HH:mm")): @registro.Texto</text>
+    }
+}
+
+_Enviado via TecPrint - @DateTime.Now.ToString("dd/MM/yyyy HH:mm")_
     </div>
 }
 
@@ -179,3 +227,22 @@ else
         }
     }
 </style>
+
+@section Scripts {
+    <script>
+        function copiarParaWhatsApp() {
+            const el = document.getElementById('texto-os-wpp');
+            if (!el) return;
+            const texto = el.innerText;
+            navigator.clipboard.writeText(texto).then(() => {
+                const btn = document.getElementById('btn-copiar-wpp');
+                const textoOriginal = btn.innerText;
+                btn.innerText = '✅ Copiado!';
+                setTimeout(() => { btn.innerText = textoOriginal; }, 2000);
+            }).catch(err => {
+                alert('Não foi possível copiar. Tente selecionar e copiar manualmente.');
+                console.error(err);
+            });
+        }
+    </script>
+}

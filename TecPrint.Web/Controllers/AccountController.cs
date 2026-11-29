@@ -75,4 +75,66 @@ public class AccountController : Controller
         TempData["Sucesso"] = "Usuário cadastrado com sucesso. Faça login.";
         return RedirectToAction("Login");
     }
+
+    // ========== GERENCIAMENTO DE USUÁRIOS (somente Admin) ==========
+
+    [HttpGet]
+    public async Task<IActionResult> Usuarios()
+    {
+        var perfil = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+        if (perfil != "Admin")
+            return RedirectToAction("Index", "Ordens");
+
+        var usuarios = await _api.ListarUsuariosAsync();
+        ViewBag.Usuarios = usuarios ?? new List<dynamic>();
+        return View();
+    }
+
+    [HttpGet]
+    public IActionResult CadastroFuncionario()
+    {
+        var perfil = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+        if (perfil != "Admin")
+            return RedirectToAction("Index", "Ordens");
+
+        return View();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CadastroFuncionario(string Nome, string Email, string Senha, string Perfil)
+    {
+        var perfilLogado = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+        if (perfilLogado != "Admin")
+            return RedirectToAction("Index", "Ordens");
+
+        var (sucesso, _, _, _, erro) = await _api.CriarUsuarioAsync(Nome, Email, Senha, Perfil);
+        if (!sucesso)
+        {
+            ModelState.AddModelError(string.Empty, erro ?? "Erro ao cadastrar usuário.");
+            return View();
+        }
+
+        TempData["Sucesso"] = "Funcionário cadastrado com sucesso.";
+        return RedirectToAction("Usuarios");
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> AlternarStatusUsuario(int id)
+    {
+        var perfil = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+        if (perfil != "Admin")
+            return RedirectToAction("Index", "Ordens");
+
+        var (sucesso, erro) = await _api.AlternarStatusUsuarioAsync(id);
+        if (!sucesso)
+        {
+            TempData["Erro"] = erro ?? "Erro ao alterar status do usuário.";
+        }
+        else
+        {
+            TempData["Sucesso"] = "Status do usuário alterado com sucesso.";
+        }
+
+        return RedirectToAction("Usuarios");
+    }
 }

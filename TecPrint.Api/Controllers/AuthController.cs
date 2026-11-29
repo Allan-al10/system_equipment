@@ -1,6 +1,7 @@
 using TecPrint.Api.Data;
 using TecPrint.Api.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
@@ -38,6 +39,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("cadastro")]
+    [Authorize(Roles = "Admin")]
     public IActionResult Cadastro([FromBody] CadastroRequest request)
     {
         if (_db.Usuarios.Any(u => u.Email == request.Email))
@@ -55,6 +57,36 @@ public class AuthController : ControllerBase
         _db.SaveChanges();
 
         return Ok(new UsuarioDto(usuario.Id, usuario.Nome, usuario.Email, usuario.Perfil.ToString()));
+    }
+
+    [HttpGet("usuarios")]
+    [Authorize(Roles = "Admin")]
+    public IActionResult ListarUsuarios()
+    {
+        var usuarios = _db.Usuarios
+            .OrderBy(u => u.Nome)
+            .Select(u => new UsuarioDto(u.Id, u.Nome, u.Email, u.Perfil.ToString()))
+            .ToList();
+
+        return Ok(usuarios);
+    }
+
+    [HttpPut("usuarios/{id}/alternar-ativo")]
+    [Authorize(Roles = "Admin")]
+    public IActionResult AlternarAtivo(int id)
+    {
+        var usuario = _db.Usuarios.Find(id);
+        if (usuario == null) return NotFound(new { mensagem = "Usuário não encontrado." });
+
+        // Impede o admin de desativar a si mesmo
+        var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (userIdClaim != null && int.TryParse(userIdClaim, out var uid) && uid == id)
+            return BadRequest(new { mensagem = "Não é possível desativar o próprio usuário." });
+
+        usuario.Ativo = !usuario.Ativo;
+        _db.SaveChanges();
+
+        return Ok(new { mensagem = $"Usuário {(usuario.Ativo ? "ativado" : "desativado")} com sucesso.", ativo = usuario.Ativo });
     }
 
     [HttpGet("me")]

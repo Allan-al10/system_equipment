@@ -1,0 +1,115 @@
+@{
+    ViewData["Title"] = "Usuários";
+    Layout = "_Layout";
+    var usuarios = ViewBag.Usuarios as IEnumerable<dynamic> ?? new List<dynamic>();
+}
+
+<div class="card">
+    <div class="card-header-actions" style="display:flex; flex-direction:column; gap:10px; align-items:flex-start;">
+        <a href="@Url.Action("CadastroFuncionario", "Account")" class="btn btn-success btn-full">+ Cadastrar Funcionário</a>
+        <a href="@Url.Action("Index", "Ordens")" class="btn btn-full">Voltar às OS</a>
+    </div>
+
+    <h2>Usuários Cadastrados</h2>
+
+    <div class="tabela-responsiva">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>Perfil</th>
+                    <th>Status</th>
+                    <th>Ação</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (usuarios.Any())
+            {
+                foreach (var u in usuarios)
+                {
+                    var ativo = u.Ativo;
+                    <tr>
+                        <td>@u.Nome</td>
+                        <td>@u.Email</td>
+                        <td>
+                            <span class="badge @("bg-" + (u.Perfil == "Admin" ? "primaria" : "info"))">
+                                @u.Perfil
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge @(ativo ? "bg-sucesso" : "bg-danger")">
+                                @(ativo ? "Ativo" : "Inativo")
+                            </span>
+                        </td>
+                        <td>
+                            <form method="post" action="@Url.Action("AlternarStatusUsuario", "Account", new { id = u.Id })" style="margin:0; display:inline;">
+                                <input type="hidden" name="id" value="@u.Id" />
+                                <button type="submit" class="btn btn-sm @(ativo ? "btn-danger" : "btn-sucesso")">
+                                    @(ativo ? "Desativar" : "Ativar")
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr><td colspan="5" style="text-align:center; color:var(--cor-texto-suave);">Nenhum usuário encontrado.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .tabela-responsiva {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+    }
+
+    th, td {
+        padding: 10px 8px;
+        text-align: left;
+        border-bottom: 1px solid var(--cor-borda-clara);
+    }
+
+    th {
+        background: var(--cor-borda-clara);
+        font-size: 13px;
+        text-transform: uppercase;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #fff;
+    }
+
+    .badge.bg-sucesso { background: var(--cor-sucesso); }
+    .badge.bg-danger { background: var(--cor-perigo); }
+    .badge.bg-primaria { background: var(--cor-primaria); }
+    .badge.bg-info { background: var(--cor-info); }
+
+    /* Mobile-first */
+    @@media (max-width: 599px) {
+        th, td {
+            font-size: 12px;
+            padding: 8px 6px;
+        }
+
+        .btn-sm {
+            min-height: 34px;
+            font-size: 12px;
+            padding: 6px 10px;
+        }
+    }
+</style>

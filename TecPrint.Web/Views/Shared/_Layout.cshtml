@@ -14,6 +14,11 @@
             {
                 <nav style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <a href="@Url.Action("Index", "Ordens")" style="color:#ffeaa7;">Ordens</a>
+                    @if (User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value == "Admin")
+                    {
+                        <a href="@Url.Action("Usuarios", "Account")" style="color:#ffeaa7;">Usuários</a>
+                        <a href="@Url.Action("Backup", "Ordens")" style="color:#ffeaa7;">Backup</a>
+                    }
                     <span style="color:#ffeaa7;font-size:13px;">@User.Identity.Name (@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</span>
                     <a href="@Url.Action("Logout", "Account")" style="color:#ffeaa7;">Sair</a>
                 </nav>

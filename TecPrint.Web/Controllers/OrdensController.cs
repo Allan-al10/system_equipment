@@ -149,4 +149,19 @@ public class OrdensController : Controller
         TempData["Sucesso"] = "Ordem atualizada com sucesso.";
         return RedirectToAction("Detalhes", new { id });
     }
+
+    // ========== BACKUP ==========
+    public async Task<IActionResult> Backup()
+    {
+        if (!User.Identity!.IsAuthenticated) return RedirectToAction("Login", "Account");
+
+        var resultado = await _api.FazerBackupAsync();
+        if (!resultado.Sucesso || resultado.Arquivo == null)
+        {
+            TempData["Erro"] = resultado.Erro ?? "Erro ao gerar backup do banco de dados.";
+            return RedirectToAction("Index");
+        }
+
+        return File(resultado.Arquivo, "application/octet-stream", resultado.NomeArquivo);
+    }
 }

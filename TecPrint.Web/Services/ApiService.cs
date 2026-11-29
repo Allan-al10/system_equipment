@@ -217,4 +217,38 @@ public class ApiService
         }));
         return response.IsSuccessStatusCode;
     }
+
+    // ========== BACKUP ==========
+    public async Task<(bool Sucesso, byte[]? Arquivo, string? NomeArquivo, string? Erro)> FazerBackupAsync()
+    {
+        var client = CriarCliente();
+        var response = await client.GetAsync("api/backup");
+        if (!response.IsSuccessStatusCode)
+            return (false, null, null, $"Erro ao gerar backup: {response.StatusCode}");
+
+        var nomeArquivo = response.Content.Headers.ContentDisposition?.FileName ?? "backup.bak";
+        var bytes = await response.Content.ReadAsByteArrayAsync();
+        return (true, bytes, nomeArquivo, null);
+    }
+
+    // ========== USUÁRIOS (Gerenciamento de acesso) ==========
+    public async Task<List<dynamic>?> ListarUsuariosAsync()
+    {
+        var client = CriarCliente();
+        var response = await client.GetAsync("api/auth/usuarios");
+        if (!response.IsSuccessStatusCode) return null;
+        return await LerJson<List<dynamic>>(response);
+    }
+
+    public async Task<(bool Sucesso, string? Erro)> AlternarStatusUsuarioAsync(int id)
+    {
+        var client = CriarCliente();
+        var response = await client.PutAsync($"api/auth/usuarios/{id}/alternar-ativo", null);
+        if (!response.IsSuccessStatusCode)
+        {
+            var erro = await response.Content.ReadAsStringAsync();
+            return (false, erro);
+        }
+        return (true, null);
+    }
 }
